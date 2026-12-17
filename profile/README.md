@@ -1,71 +1,48 @@
-![ZoneTree Logo](https://raw.githubusercontent.com/ZoneTree/ZoneTree/main/src/ZoneTree/docs/ZoneTree/images/logo2.png)
+![ZoneTree: open-source data infrastructure for .NET. The engine beneath serious .NET data systems: storage engine, embedded SQL, SQL server, EF Core, full-text search and analytics.](images/banner.png)
 
-# ZoneTree
+ZoneTree began as a storage engine for ordered, persistent data. The same engine now powers an embedded SQL database, a SQL server, an Entity Framework Core provider, full-text search and embedded analytics. Every project is written in C#, runs on .NET and is MIT licensed.
 
-**The engine beneath serious .NET data systems.**
+[zonetree.dev](https://zonetree.dev) · [Documentation](https://zonetree.dev/docs/) · [Discord](https://discord.gg/d9aDtzVNNv) · [Official support](https://zonetree.dev/support) · [Sponsor](https://zonetree.dev/sponsor)
 
-ZoneTree is a high-performance storage engine for ordered, persistent data. It is built for teams creating databases, indexes, search systems, queues, event stores, local-first applications, and custom data platforms in the .NET ecosystem.
-
-[![NuGet](https://img.shields.io/nuget/v/ZoneTree.svg)](https://www.nuget.org/packages/ZoneTree/)
-[![Downloads](https://img.shields.io/nuget/dt/ZoneTree)](https://www.nuget.org/packages/ZoneTree/)
+[![ZoneTree downloads](https://img.shields.io/nuget/dt/ZoneTree?label=ZoneTree%20downloads)](https://www.nuget.org/packages/ZoneTree/)
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Platform](https://img.shields.io/badge/platform-.NET-blue.svg)
-![Build](https://img.shields.io/badge/build-passing-brightgreen.svg)
 [![Join Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/d9aDtzVNNv)
 
 ---
 
-## The missing layer
+## The ecosystem
 
-Modern data systems are not built on features alone.
-They are built on storage layers that shape performance, reliability, and product architecture.
+![The ZoneTree ecosystem. The ZoneTree storage engine is the foundation. ZoneTree.Sql, ZoneTree.FullTextSearch and ZoneTree.Analytics are built on it. ZoneTree.Sql.Server and ZoneTree.Sql.EFCore are built on ZoneTree.Sql, and the EF Core provider can also connect to the server over TCP.](images/ecosystem.png)
 
-![2M profile store benchmark execution time](https://raw.githubusercontent.com/ZoneTree/ZoneTree/refs/heads/main/benchmarks/profile-store/reference/win/profiles-2000000-p16/latest-execution-time.svg)
-
-In a live Windows P16 benchmark with 2M profiles, individual writes, secondary indexes, point reads, ordered scans, queries, and updates, ZoneTree completes the measured workload phases substantially faster than RocksDB and SQLite. See the full benchmark explanation and reference reports at [zonetree.dev/docs/benchmark](https://zonetree.dev/docs/benchmark/).
-
-.NET has excellent databases and frameworks, but very few native storage engines that can be used as a foundation for building new data systems.
-
-ZoneTree fills that layer.
-
-It gives .NET systems a fast, programmable foundation for ordered data that must be written quickly, read predictably, persisted reliably, and shaped around the product instead of forcing the product into a fixed database model.
+| If you want to | Start with |
+| --- | --- |
+| Store ordered keys and values, or build your own database, index or queue | [ZoneTree](#zonetree-the-storage-engine) |
+| Run SQL inside your application | [ZoneTree.Sql](#zonetreesql-embedded-sql-database) |
+| Share a SQL database across processes and machines | [ZoneTree.Sql.Server](#zonetreesqlserver-database-server) |
+| Keep your Entity Framework Core code | [ZoneTree.Sql.EFCore](#zonetreesqlefcore-entity-framework-core) |
+| Add full-text search to your application | [ZoneTree.FullTextSearch](#zonetreefulltextsearch-full-text-search) |
+| Measure traffic, product events and service telemetry | [ZoneTree.Analytics](#zonetreeanalytics-embedded-analytics) |
 
 ---
 
-## What ZoneTree provides
+## ZoneTree: the storage engine
 
-ZoneTree gives you the core pieces expected from a serious storage engine:
+[ZoneTree](https://github.com/ZoneTree/ZoneTree) is a persistent, transactional ordered key-value database and LSM-tree storage engine. Use it directly as a database, or as the foundation for indexes, search engines, queues, event stores, time series and data systems of your own.
 
-* Ordered key-value storage
-* High-throughput writes
-* Persistent storage
-* Write-ahead logging
-* Live backup and restore
-* Configurable durability/performance trade-offs
-* Forward and reverse iterators
-* Seekable range scans
-* Atomic read-modify-write operations
-* Serializable and snapshot transactions with range reads
-* Custom serializers
-* Custom comparers
-* Background maintenance and compaction
-* In-memory and disk-backed operation
-* Memory-conscious operation for datasets larger than RAM
-* MIT licensed open source
+- Ordered keys with forward and reverse iterators and seekable range scans.
+- Serializable and snapshot transactions, including consistent range reads.
+- Atomic read-modify-write operations for counters and compare-and-set without a transaction.
+- Write-ahead log modes that trade throughput against durability, plus live backup and restore.
+- Custom serializers, comparers and deletion rules, with background compaction.
+- Datasets larger than memory, on disk or entirely in memory.
 
-ZoneTree can be used directly as an ordered key-value database, or as the storage foundation for higher-level systems.
+[![Profile store benchmark with 2 million profiles. ZoneTree completed the workload in 12.3 seconds, 8.6 times faster than RocksDB at 106.1 seconds and 59.3 times faster than SQLite at 730.4 seconds. ZoneTree also led on inserts, updates, point reads, secondary index lookups, index scans and indexed queries.](images/engine-benchmark.png)](https://github.com/ZoneTree/ZoneTree/blob/main/benchmarks/profile-store/reference/win/profiles-2000000-p16/latest.md)
 
----
-
-## Install
+In a Windows benchmark with 2 million profiles and 16 parallel workers, ZoneTree completed the measured workload in 12.3 seconds. RocksDB took 106.1 seconds and SQLite 730.4 seconds, and all three engines returned the same checksum.
 
 ```bash
 dotnet add package ZoneTree
 ```
-
----
-
-## Quick start
 
 ```csharp
 using ZoneTree;
@@ -76,297 +53,165 @@ using var zoneTree = new ZoneTreeFactory<int, string>()
 using var maintainer = zoneTree.CreateMaintainer();
 
 zoneTree.Upsert(1, "Hello ZoneTree");
-
 if (zoneTree.TryGet(1, out var value))
-{
     Console.WriteLine(value);
-}
 ```
+
+[Getting started](https://zonetree.dev/docs/getting-started/) · [Reads and writes](https://zonetree.dev/docs/usage/reads-and-writes/) · [WAL modes](https://zonetree.dev/docs/durability/wal-modes/) · [Benchmark guide](https://zonetree.dev/docs/benchmark/) · [Full report](https://github.com/ZoneTree/ZoneTree/blob/main/benchmarks/profile-store/reference/win/profiles-2000000-p16/latest.md)
 
 ---
 
-## Ordered iteration
+## ZoneTree.Sql: embedded SQL database
 
-ZoneTree stores keys in order. This makes it suitable for indexes, prefix layouts, time-series patterns, range scans, and custom data models.
+[![ZoneTree.Sql: high-performance SQL engine for ZoneTree](https://raw.githubusercontent.com/ZoneTree/ZoneTree.Sql/main/docs/images/banner.png)](https://github.com/ZoneTree/ZoneTree.Sql)
+
+[ZoneTree.Sql](https://github.com/ZoneTree/ZoneTree.Sql) runs inside your application, speaks SQLite's SQL dialect and enforces strict column types. Independent writers commit in parallel while readers see consistent snapshots, and transactions are serializable by default.
+
+- Passes all but 82 of SQLite's 5.9 million sqllogictest records.
+- Foreign keys, `CHECK` constraints, generated columns, views, triggers, partial and covering indexes, JSON, window functions and recursive CTEs.
+- A vectorized engine that splits joins, aggregates, sorts and window functions across cores.
+- A native C# API, ADO.NET, Dapper and source-generated mapping with [ZoneTree.Sql.Mapper](https://github.com/ZoneTree/ZoneTree.Sql/blob/main/docs/mapper.md).
+- The `ztsql` shell for queries, CSV export, SQL dumps and imports from SQLite.
+- Native AOT and trimming, with ZoneTree as its only package dependency.
+
+![Native throughput compared with SQLite. ZoneTree.Sql handled 7.72× as many primary key lookups, 17.45× as many individually committed inserts and 11.14× as many operations in a 95% read workload.](https://raw.githubusercontent.com/ZoneTree/ZoneTree.Sql/main/docs/images/readme-throughput.svg)
+
+On a 20-core machine, ZoneTree.Sql led SQLite in all 33 read and write comparisons and on all 22 TPC-H-derived queries. With 20 readers, it served 18.3 million primary key lookups per second.
+
+```bash
+dotnet add package ZoneTree.Sql
+```
+
+[SQL documentation](https://zonetree.dev/docs/sql/) · [Benchmarks](https://github.com/ZoneTree/ZoneTree.Sql/blob/main/docs/perf.md) · [Differences from SQLite](https://github.com/ZoneTree/ZoneTree.Sql/blob/main/docs/differences.md) · [Engine design](https://github.com/ZoneTree/ZoneTree.Sql/blob/main/docs/design.md)
+
+---
+
+## ZoneTree.Sql.Server: database server
+
+[![ZoneTree.Sql.Server: high-performance SQL database server with multiple sessions over one connection](https://raw.githubusercontent.com/ZoneTree/ZoneTree.Sql.Server/main/docs/images/banner.png)](https://github.com/ZoneTree/ZoneTree.Sql.Server)
+
+[ZoneTree.Sql.Server](https://github.com/ZoneTree/ZoneTree.Sql.Server) runs the ZoneTree.Sql engine as a standalone server, `ztsqld`, or inside your own process. Many SQL sessions, each with its own transaction, share one TCP connection or Unix domain socket.
+
+- Run `ztsqld` as a service with systemd, Windows Services or launchd, including several named instances on one machine.
+- SCRAM-SHA-256 logins, TLS, mutual TLS and `Read`, `Write` or `Owner` grants per database.
+- Online backups, session monitoring and `KILL SESSION` from SQL, plus metrics for statements, errors and connections.
+- Connect with the `ztsql` shell or the .NET client through its native API, ADO.NET or Dapper. The wire protocol is documented and language-independent.
+
+![On one 20-core machine, ZoneTree.Sql.Server led PostgreSQL and MySQL in 52 of 52 median query latency comparisons, 18 of 18 reader throughput tests and 3 of 3 SQL dump imports.](https://raw.githubusercontent.com/ZoneTree/ZoneTree.Sql.Server/main/docs/images/readme-overview.svg)
+
+Across the Sakila, Northwind and Employees databases, ZoneTree.Sql.Server had lower median latency than PostgreSQL and MySQL in all 52 query comparisons. It loaded the 3.9 million-row Employees dump in 2.72 seconds.
+
+```sh
+dotnet tool install --global ZoneTree.Sql.Server.Daemon
+dotnet tool install --global ZoneTree.Sql.Cli
+ztsqld init --data ./data --admin admin
+ztsqld run --data ./data
+```
+
+[Server documentation](https://zonetree.dev/docs/server/) · [Daemon guide](https://github.com/ZoneTree/ZoneTree.Sql.Server/blob/main/docs/ztsqld.md) · [Benchmarks](https://github.com/ZoneTree/ZoneTree.Sql.Server/blob/main/docs/perf-query.md) · [Wire protocol](https://github.com/ZoneTree/ZoneTree.Sql.Server/blob/main/docs/protocol.md)
+
+---
+
+## ZoneTree.Sql.EFCore: Entity Framework Core
+
+[![ZoneTree.Sql.EFCore: one DbContext for embedded and server databases](https://raw.githubusercontent.com/ZoneTree/ZoneTree.Sql.EFCore/main/docs/images/banner.svg)](https://github.com/ZoneTree/ZoneTree.Sql.EFCore)
+
+[ZoneTree.Sql.EFCore](https://github.com/ZoneTree/ZoneTree.Sql.EFCore) lets one `DbContext` use an embedded database or a server. Keep your entities, LINQ queries and migrations, and switch by changing how you configure the context.
+
+```bash
+dotnet add package ZoneTree.Sql.EFCore --version "11.*"
+```
 
 ```csharp
-using var iterator = zoneTree.CreateIterator();
-
-iterator.Seek(100);
-
-while (iterator.Next())
-{
-    Console.WriteLine($"{iterator.CurrentKey}: {iterator.CurrentValue}");
-}
+options.UseZoneTreeSql("Data Source=data/shop");   // ZoneTree.Sql.EFCore
+options.UseZoneTreeSqlServer(connectionString);    // ZoneTree.Sql.EFCore.Server
 ```
 
-Reverse iteration is also supported:
+- Providers for EF Core 10 and 11. The package's major version matches your EF Core major.
+- LINQ translation for joins, grouping, subqueries, JSON documents and primitive collections, plus `ExecuteUpdate` and `ExecuteDelete`.
+- Migrations with transactional table rebuilds, reverse engineering and migration scripts.
+- Eligible queries run through ZoneTree's native sessions. A compiled primary key lookup takes 547 ns at the median, compared with 1,025 ns through ADO.NET.
+- Experimental Native AOT support with precompiled queries.
 
-```csharp
-using var iterator = zoneTree.CreateReverseIterator();
-
-iterator.Seek(1000);
-
-while (iterator.Next())
-{
-    Console.WriteLine($"{iterator.CurrentKey}: {iterator.CurrentValue}");
-}
-```
+[Quick start](https://github.com/ZoneTree/ZoneTree.Sql.EFCore#quick-start) · [LINQ and type mappings](https://github.com/ZoneTree/ZoneTree.Sql.EFCore/blob/main/docs/compatibility.md) · [Migrations](https://github.com/ZoneTree/ZoneTree.Sql.EFCore/blob/main/docs/migrations.md) · [Performance](https://github.com/ZoneTree/ZoneTree.Sql.EFCore/blob/main/docs/perf.md)
 
 ---
 
-## Atomic add or update
+## ZoneTree.FullTextSearch: full-text search
 
-ZoneTree provides atomic operations for read-modify-write scenarios across LSM-tree segments.
+[![ZoneTree.FullTextSearch: embedded full-text search for .NET with Boolean queries, facets, custom tokenizers, stemming and pagination](images/fulltextsearch.png)](https://github.com/ZoneTree/ZoneTree.FullTextSearch)
 
-```csharp
-zoneTree.TryAtomicAddOrUpdate(
-    key: 42,
-    valueToAdd: 1,
-    valueUpdater: (ref int value) =>
-    {
-        value++;
-        return true;
-    },
-    result: (in int value, long opIndex, OperationResult result) =>
-    {
-        Console.WriteLine($"{result}: {value} at {opIndex}");
-    });
+[ZoneTree.FullTextSearch](https://github.com/ZoneTree/ZoneTree.FullTextSearch) is an embedded full-text search engine built on ZoneTree, for applications that need fast search without an external service.
+
+- Boolean queries, facets, pagination and search cancellation.
+- Custom tokenizers, stemmers, normalizers and comparers, including diacritic normalization.
+- `RecordTable` for fast lookups by record and by value.
+- Indexed 27.8 million tokens across 103,499 records in under 55 seconds. A query matching 11 records took 16 ms, including the reads from disk.
+
+```bash
+dotnet add package ZoneTree.FullTextSearch
 ```
 
-For mutable reference values, assigning a new object in the updater is the safest pattern. Add/update delegates may be retried, so in-place mutations should be idempotent and side effects should be repeatable.
-
-Plain `Upsert` is the fastest write path. Atomic methods are synchronized with other atomic methods and are intended for operations that must read, decide, and write as one logical action.
-
-For normal concurrent writes, use the regular write APIs. They are designed for high-throughput use. Choose atomic methods only when the new value depends on the existing value.
-
-| Need | Use |
-| --- | --- |
-| Set or replace a value | `Upsert` |
-| Add only if the key does not exist | `TryAdd` |
-| Delete a key if it exists | `TryDelete` |
-| Write a deletion marker without checking existence | `ForceDelete` |
-| Increment, append, compare-and-set, or update from the current value | Atomic methods |
-| Coordinate changes across multiple keys | Transactions |
-
-You can mix these write modes in the same ZoneTree. For example, hot counter keys can use atomic read-modify-write operations, while ordinary records continue to use fast `Upsert`. This lets each workflow pay only for the coordination it needs.
+[Usage guide](https://github.com/ZoneTree/ZoneTree.FullTextSearch#usage) · [Customization](https://github.com/ZoneTree/ZoneTree.FullTextSearch#customization)
 
 ---
 
-## Transactions
+## ZoneTree.Analytics: embedded analytics
 
-For coordinated multi-key changes, open a transactional ZoneTree. Every transaction reads a consistent snapshot, including range scans, and commits all of its writes or none of them.
+[![ZoneTree.Analytics: millions of events, one clear picture. Embedded analytics for .NET.](https://raw.githubusercontent.com/ZoneTree/ZoneTree.Analytics/main/docs-site/content/assets/readme-banner.svg)](https://github.com/ZoneTree/ZoneTree.Analytics)
 
-```csharp
-using var zoneTree = new ZoneTreeFactory<int, string>()
-    .SetDataDirectory("data/transactional-zone-tree")
-    .OpenOrCreateTransactional();
-using var maintainer = zoneTree.CreateMaintainer();
+[ZoneTree.Analytics](https://github.com/ZoneTree/ZoneTree.Analytics) records page views, sessions, custom events and telemetry inside your .NET application and answers dashboard queries from C#, with no analytics server or external database.
 
-// Runs the body and commits it, retrying from the start on a conflict.
-zoneTree.Execute(tx =>
-{
-    tx.Upsert(1, "first");
-    tx.Upsert(2, "second");
-});
+- Web analytics, product analytics with funnels and segments, service telemetry and multi-site reporting.
+- ASP.NET Core integration for request tracking, browser collection and a reporting API.
+- A dashboard you can host, with a query explorer and report export.
+- Cookie-free collection by default. Raw IP addresses and user-agent strings are never stored.
+- In the project's benchmark of 5 million events over a year, the complete overview of six reports loaded in 33.3 ms at the median.
+- Targets .NET 8, 9, 10 and 11.
 
-using var snapshot = zoneTree.BeginReadOnlyTransaction();
-foreach (var (key, value) in snapshot.Range(1, 2))
-    Console.WriteLine($"{key} = {value}");
+![ZoneTree Analytics dashboard showing visitor trends, page views, sessions, and acquisition reports](https://raw.githubusercontent.com/ZoneTree/ZoneTree.Analytics/main/docs-site/content/docs/getting-started/dashboard/dashboard-overview.png)
+
+```bash
+dotnet add package ZoneTree.Analytics
 ```
 
-Transactions are multi-version and optimistic: reads never block, and a commit fails only when another transaction committed a conflicting write after this one began; `Execute` retries it. `Serializable`, the default, also protects the keys and ranges a transaction read; `Snapshot` checks only the keys it wrote or read with `TryGetForUpdate`. A commit is visible at once. Use `ExecuteDurableAsync`, `tx.CommitDurableAsync()` or `zoneTree.SyncWALAsync()` when it must survive a power loss.
-
-Use transactions when your data model requires coordination across multiple keys. For simple high-throughput writes, the non-transactional API is usually the better path.
+[Documentation](https://analytics.zonetree.dev/docs/) · [Quick start](https://github.com/ZoneTree/ZoneTree.Analytics#quick-start) · [Benchmarks](https://github.com/ZoneTree/ZoneTree.Analytics#measured-performance) · [Example app](https://github.com/ZoneTree/ZoneTree.Analytics/tree/main/examples/MinimalHost)
 
 ---
 
-## Deletions
+## All packages
 
-ZoneTree uses deletion markers. This is common in LSM-tree based storage engines: a delete is written first, and obsolete data is removed later during compaction.
-
-For many primitive and nullable types, ZoneTree can provide default deletion behavior. You can also define your own delete marker.
-
-The same mechanism can be used for TTL-style records. Store an expiration timestamp in the value, and make the delete predicate return `true` when the value has expired. ZoneTree will treat expired records like deleted records, and maintenance/compaction can remove obsolete data later.
-
-```csharp
-using var zoneTree = new ZoneTreeFactory<int, int>()
-    .SetDataDirectory("data/deletable")
-    .SetIsDeletedDelegate((in int key, in int value) => value == -1)
-    .SetMarkValueDeletedDelegate((ref int value) => value = -1)
-    .OpenOrCreate();
-
-zoneTree.Upsert(42, 100);
-zoneTree.TryDelete(42, out var opIndex);
-```
-
-If your database does not need deletions and you want to store default values normally, deletion can be disabled:
-
-```csharp
-using var zoneTree = new ZoneTreeFactory<int, int>()
-    .DisableDeletion()
-    .OpenOrCreate();
-```
-
----
-
-## Maintenance
-
-`CreateMaintainer()` returns an optional, ready-to-use background maintenance
-coordinator. It responds to ZoneTree events, starts and tracks merge operations
-according to configurable policies, and periodically releases inactive read
-buffers and cache entries.
-
-```csharp
-using var zoneTree = new ZoneTreeFactory<int, string>()
-    .SetDataDirectory("data/app")
-    .OpenOrCreate();
-
-using var maintainer = zoneTree.CreateMaintainer();
-
-zoneTree.Upsert(1, "value");
-```
-
-The maintainer is caller-owned and disposable; disposal waits for its tracked
-merge operations to finish. Without a maintainer, the caller is responsible for
-defining and coordinating maintenance through the state, events, and operations
-exposed by `zoneTree.Maintenance`.
-
----
-
-## Memory usage
-
-ZoneTree is designed for datasets larger than memory. It does not need to load the whole database into RAM.
-
-Memory usage mainly comes from the active mutable segment, frozen in-memory segments waiting for merge, disk block cache, sparse indexes, iterators that pin active segments, and temporary buffers used during merge or WAL processing.
-
-The most important write-side memory control is the mutable segment size. By default, ZoneTree starts moving a mutable segment toward disk after `1_000_000` records. This is a good default for small keys and values, but applications storing large strings, documents, or payload objects should lower the mutable segment record limit to keep memory usage predictable.
-
-ZoneTree is built as a native .NET storage engine and uses the .NET garbage collector as part of its design. The GC is highly optimized for modern application workloads and helps keep ZoneTree simple, safe, and fast without requiring manual memory management.
-
-When observing memory usage, remember that .NET may keep freed memory available for reuse instead of returning it to the operating system immediately. Process memory can remain high even after segments are merged or released, so use .NET memory diagnostics when you need to measure live ZoneTree data precisely.
-
-```csharp
-using var zoneTree = new ZoneTreeFactory<int, string>()
-    .SetDataDirectory("data/app")
-    .SetMutableSegmentMaxItemCount(10_000)
-    .OpenOrCreate();
-```
-
-For read-heavy workloads, memory is mostly shaped by cache behavior and the active working set. For write-heavy workloads, memory is mostly shaped by mutable segment size and how quickly maintenance can move frozen segments to disk.
-
----
-
-## Durability and storage
-
-ZoneTree persists data through disk segments and write-ahead logs. Recent writes enter the mutable segment and are protected according to the configured WAL mode. Maintenance later moves and merges data into disk segments.
-
-ZoneTree uses async compressed WAL by default. It is the recommended starting point for most persistent databases because it keeps WAL protection enabled while preserving very high write throughput.
-
-| Need | Consider |
-| --- | --- |
-| Recommended high-throughput persistent WAL mode | Async compressed WAL |
-| Plain synchronous WAL write path | Sync WAL |
-| Compressed WAL with a synchronous caller write path and tail durability tradeoff | Sync compressed WAL |
-| Intentional no-WAL boundary for cache/temp/rebuildable data | No WAL |
-
-Writes do not wait for disk syncs in any WAL mode. When a write must survive a power loss before you acknowledge it, await `zoneTree.SyncWALAsync()`. Concurrent calls share disk syncs.
-
-Disk segments can also use compression and different segment layouts. These options help tune disk space, read patterns, merge behavior, and file-size boundaries.
-
-For long-running services, ZoneTree also supports live backup for built-in non-transactional trees. Live backup creates complete backup generations while the tree remains open for reads and writes, and local backup generations can be restored through `ZoneTreeFactory`.
-
-## What can be built with ZoneTree?
-
-ZoneTree is designed from the ground up as a storage-engine foundation for scalable systems. It is not a distributed database by itself; instead, it provides the ordered keyspace, durability controls, iterators, operation indexes, transactions, and maintenance hooks needed to build partitioned, replicated, or domain-specific data platforms above it.
-
-It can power:
-
-* custom databases
-* indexing layers
-* full-text search engines
-* document stores
-* graph stores
-* event stores
-* time-series storage
-* persistent queues
-* local-first data layers
-* specialized storage systems
-* server-side data platforms
-
-The engine provides the ordered, persistent core; your product defines the model above it.
-
----
-
-## ZoneTree.FullTextSearch
-
-[`ZoneTree.FullTextSearch`](https://www.nuget.org/packages/ZoneTree.FullTextSearch/) is a full-text search library built on ZoneTree.
-
-It provides indexing and search capabilities for applications that need fast text search over ZoneTree-backed storage.
-
-Repository:
-
-* [ZoneTree.FullTextSearch](https://github.com/ZoneTree/ZoneTree.FullTextSearch)
-
----
-
-## Documentation
-
-Official documentation:
-
-* [Docs home](https://zonetree.dev/docs/)
-* [Getting started](https://zonetree.dev/docs/getting-started/)
-* [Reads and writes](https://zonetree.dev/docs/usage/reads-and-writes/)
-* [Value mutability](https://zonetree.dev/docs/concepts/value-mutability/)
-* [Memory usage](https://zonetree.dev/docs/storage/memory-usage/)
-* [WAL modes](https://zonetree.dev/docs/durability/wal-modes/)
-* [zonetree.dev](https://zonetree.dev)
+| Package | Version | Description |
+| --- | --- | --- |
+| [ZoneTree](https://www.nuget.org/packages/ZoneTree/) | [![NuGet](https://img.shields.io/nuget/v/ZoneTree.svg)](https://www.nuget.org/packages/ZoneTree/) | Storage engine and ordered key-value database |
+| [ZoneTree.Sql](https://www.nuget.org/packages/ZoneTree.Sql/) | [![NuGet](https://img.shields.io/nuget/v/ZoneTree.Sql.svg)](https://www.nuget.org/packages/ZoneTree.Sql/) | Embedded SQL database |
+| [ZoneTree.Sql.Mapper](https://www.nuget.org/packages/ZoneTree.Sql.Mapper/) | [![NuGet](https://img.shields.io/nuget/v/ZoneTree.Sql.Mapper.svg)](https://www.nuget.org/packages/ZoneTree.Sql.Mapper/) | Source-generated parameter binding and result mapping |
+| [ZoneTree.Sql.Cli](https://www.nuget.org/packages/ZoneTree.Sql.Cli/) | [![NuGet](https://img.shields.io/nuget/v/ZoneTree.Sql.Cli.svg)](https://www.nuget.org/packages/ZoneTree.Sql.Cli/) | `ztsql` shell |
+| [ZoneTree.Sql.Server](https://www.nuget.org/packages/ZoneTree.Sql.Server/) | [![NuGet](https://img.shields.io/nuget/v/ZoneTree.Sql.Server.svg)](https://www.nuget.org/packages/ZoneTree.Sql.Server/) | Database server to host in your process |
+| [ZoneTree.Sql.Server.Daemon](https://www.nuget.org/packages/ZoneTree.Sql.Server.Daemon/) | [![NuGet](https://img.shields.io/nuget/v/ZoneTree.Sql.Server.Daemon.svg)](https://www.nuget.org/packages/ZoneTree.Sql.Server.Daemon/) | `ztsqld` server daemon |
+| [ZoneTree.Sql.Client](https://www.nuget.org/packages/ZoneTree.Sql.Client/) | [![NuGet](https://img.shields.io/nuget/v/ZoneTree.Sql.Client.svg)](https://www.nuget.org/packages/ZoneTree.Sql.Client/) | .NET client with native API and ADO.NET |
+| [ZoneTree.Sql.EFCore](https://www.nuget.org/packages/ZoneTree.Sql.EFCore/) | [![NuGet](https://img.shields.io/nuget/v/ZoneTree.Sql.EFCore.svg)](https://www.nuget.org/packages/ZoneTree.Sql.EFCore/) | EF Core provider for embedded databases |
+| [ZoneTree.Sql.EFCore.Server](https://www.nuget.org/packages/ZoneTree.Sql.EFCore.Server/) | [![NuGet](https://img.shields.io/nuget/v/ZoneTree.Sql.EFCore.Server.svg)](https://www.nuget.org/packages/ZoneTree.Sql.EFCore.Server/) | EF Core provider for servers |
+| [ZoneTree.FullTextSearch](https://www.nuget.org/packages/ZoneTree.FullTextSearch/) | [![NuGet](https://img.shields.io/nuget/v/ZoneTree.FullTextSearch.svg)](https://www.nuget.org/packages/ZoneTree.FullTextSearch/) | Full-text search engine |
+| [ZoneTree.Analytics](https://www.nuget.org/packages/ZoneTree.Analytics/) | [![NuGet](https://img.shields.io/nuget/v/ZoneTree.Analytics.svg)](https://www.nuget.org/packages/ZoneTree.Analytics/) | Embedded analytics engine |
+| [ZoneTree.Analytics.AspNetCore](https://www.nuget.org/packages/ZoneTree.Analytics.AspNetCore/) | [![NuGet](https://img.shields.io/nuget/v/ZoneTree.Analytics.AspNetCore.svg)](https://www.nuget.org/packages/ZoneTree.Analytics.AspNetCore/) | ASP.NET Core integration for analytics |
 
 ---
 
 ## Official support
 
-Building production systems on ZoneTree?
+Building production systems on ZoneTree? Official support gives organizations direct guidance on architecture, performance, reliability, storage design, troubleshooting and production readiness.
 
-Official support is available for organizations that want direct guidance on architecture, performance, reliability, storage design, troubleshooting, and production readiness.
-
-Support engagements can include prioritized issue handling, prioritized bug fixes for confirmed defects, private technical communication, upgrade guidance, and scheduled advisory sessions.
-
-Start here:
-
-* [zonetree.dev/support](https://zonetree.dev/support)
-
----
+Engagements can include prioritized issue handling, prioritized fixes for confirmed defects, private technical communication, upgrade guidance and scheduled advisory sessions. Start at [zonetree.dev/support](https://zonetree.dev/support).
 
 ## Sponsorship
 
-ZoneTree is open-source infrastructure for the .NET ecosystem.
-
-Sponsorship helps sustain engineering work behind the project: performance, testing, documentation, benchmarks, integrations, and long-term stability.
-
-Sponsor ZoneTree:
-
-* [zonetree.dev/sponsor](https://zonetree.dev/sponsor)
-
----
+ZoneTree is open-source infrastructure for the .NET ecosystem. Sponsorship sustains the engineering behind it: performance, testing, documentation, benchmarks, integrations and long-term stability. Sponsor at [zonetree.dev/sponsor](https://zonetree.dev/sponsor).
 
 ## Contributing
 
-Contributions are welcome.
-
-Good contributions include:
-
-* reproducible bug reports
-* focused pull requests
-* tests for edge cases
-* benchmark improvements
-* documentation fixes
-* performance investigations
-
-Before large changes, please open an issue or discussion first.
-
----
+Contributions are welcome in every repository: reproducible bug reports, focused pull requests, tests for edge cases, benchmark and performance work, and documentation fixes. Open an issue or a discussion before large changes, and join us on [Discord](https://discord.gg/d9aDtzVNNv) for questions.
 
 ## License
 
-ZoneTree is licensed under the **[MIT License](https://github.com/ZoneTree/ZoneTree?tab=MIT-1-ov-file#readme)**.
+All ZoneTree projects are licensed under the [MIT License](https://github.com/ZoneTree/ZoneTree?tab=MIT-1-ov-file#readme).
