@@ -74,7 +74,7 @@ if (zoneTree.TryGet(1, out var value))
 - The `ztsql` shell for queries, CSV export, SQL dumps and imports from SQLite.
 - Native AOT and trimming, with ZoneTree as its only package dependency.
 
-![Native throughput compared with SQLite. ZoneTree.Sql handled 7.72× as many primary key lookups, 17.45× as many individually committed inserts and 11.14× as many operations in a 95% read workload.](https://raw.githubusercontent.com/ZoneTree/ZoneTree.Sql/main/docs/images/readme-throughput.svg)
+![ZoneTree.Sql compared with SQLite in every speed comparison of its benchmark reports: reads, writes, transactions, sample databases, analytics and TPC-H-derived queries, each with its average and largest speedup and the comparisons won.](https://raw.githubusercontent.com/ZoneTree/ZoneTree.Sql/main/docs/images/readme-overview.svg)
 
 On a 20-core machine, ZoneTree.Sql led SQLite in all 33 read and write comparisons and on all 22 TPC-H-derived queries. With 20 readers, it served 18.3 million primary key lookups per second.
 
