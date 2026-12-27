@@ -1,6 +1,6 @@
-![ZoneTree: open-source data infrastructure for .NET. The engine beneath serious .NET data systems: storage engine, embedded SQL, SQL server, EF Core, full-text search and analytics.](images/banner.png)
+![ZoneTree: open-source data infrastructure for .NET. The engine beneath serious .NET data systems: storage engine, embedded SQL, SQL server, EF Core, object storage, full-text search and analytics.](images/banner.png)
 
-ZoneTree began as a storage engine for ordered, persistent data. The same engine now powers an embedded SQL database, a SQL server, an Entity Framework Core provider, full-text search and embedded analytics. Every project is written in C#, runs on .NET and is MIT licensed.
+ZoneTree began as a storage engine for ordered, persistent data. The same engine now powers an embedded SQL database, a SQL server, an Entity Framework Core provider, object storage, full-text search and embedded analytics. Every project is written in C#, runs on .NET and is MIT licensed.
 
 [zonetree.dev](https://zonetree.dev) · [Documentation](https://zonetree.dev/docs/) · [Discord](https://discord.gg/d9aDtzVNNv) · [Official support](https://zonetree.dev/support) · [Sponsor](https://zonetree.dev/sponsor)
 
@@ -12,7 +12,7 @@ ZoneTree began as a storage engine for ordered, persistent data. The same engine
 
 ## The ecosystem
 
-![The ZoneTree ecosystem. The ZoneTree storage engine is the foundation. ZoneTree.Sql, ZoneTree.FullTextSearch and ZoneTree.Analytics are built on it. ZoneTree.Sql.Server and ZoneTree.Sql.EFCore are built on ZoneTree.Sql, and the EF Core provider can also connect to the server over TCP.](images/ecosystem.png)
+![The ZoneTree ecosystem. The ZoneTree storage engine is the foundation. ZoneTree.Sql, ZoneTree.BlobStorage, ZoneTree.FullTextSearch and ZoneTree.Analytics are built on it. ZoneTree.Sql.Server and ZoneTree.Sql.EFCore are built on ZoneTree.Sql, and the EF Core provider can also connect to the server over TCP.](images/ecosystem.png)
 
 | If you want to | Start with |
 | --- | --- |
@@ -20,6 +20,7 @@ ZoneTree began as a storage engine for ordered, persistent data. The same engine
 | Run SQL inside your application | [ZoneTree.Sql](#zonetreesql-embedded-sql-database) |
 | Share a SQL database across processes and machines | [ZoneTree.Sql.Server](#zonetreesqlserver-database-server) |
 | Keep your Entity Framework Core code | [ZoneTree.Sql.EFCore](#zonetreesqlefcore-entity-framework-core) |
+| Store files and media with resumable uploads and version history | [ZoneTree.BlobStorage](#zonetreeblobstorage-object-storage) |
 | Add full-text search to your application | [ZoneTree.FullTextSearch](#zonetreefulltextsearch-full-text-search) |
 | Measure traffic, product events and service telemetry | [ZoneTree.Analytics](#zonetreeanalytics-embedded-analytics) |
 
@@ -137,6 +138,31 @@ options.UseZoneTreeSqlServer(connectionString);    // ZoneTree.Sql.EFCore.Server
 
 ---
 
+## ZoneTree.BlobStorage: object storage
+
+[![ZoneTree.BlobStorage — High-performance object storage for .NET](https://raw.githubusercontent.com/ZoneTree/ZoneTree.BlobStorage/main/docs/images/banner.png)](https://github.com/ZoneTree/ZoneTree.BlobStorage)
+
+[ZoneTree.BlobStorage](https://github.com/ZoneTree/ZoneTree.BlobStorage) stores files, media and backups on one Linux machine. Run the Native AOT daemon `ztblobd` or host the server inside your .NET 11 application. The CLI and .NET client connect over TCP or a Unix domain socket.
+
+- Stream files, read byte ranges and resume multipart uploads after a restart.
+- Replace a file while readers finish downloading the version they opened. Enable versioning to restore earlier copies.
+- Encrypt contents, metadata and optionally names on the client. The keys stay with your application.
+- Schedule incremental backups to another disk or server, or pull them from a separate machine.
+
+[![Blob transfer rates for batch calls with 1 and 4 KiB blobs and individual calls with 1 and 4 MiB blobs.](https://raw.githubusercontent.com/ZoneTree/ZoneTree.BlobStorage/main/docs/images/readme-overview.svg)](https://github.com/ZoneTree/ZoneTree.BlobStorage/blob/main/docs/benchmarks.md)
+
+In a test with 500,000 blobs of 1 KiB each, `DownloadManyAsync` read **2.23 million blobs per second**. Sixteen workers shared one loopback TCP connection without TLS on a Linux host. The chart shows medians of three rounds with warm download caches and a separately timed final disk sync.
+
+```sh
+dotnet tool install --global ZoneTree.BlobStorage.Server.Daemon
+ztblobd init --data "$HOME/ztblob" --admin admin
+ztblobd run --data "$HOME/ztblob"
+```
+
+[Quick start](https://github.com/ZoneTree/ZoneTree.BlobStorage#quick-start) · [.NET client](https://github.com/ZoneTree/ZoneTree.BlobStorage/blob/main/docs/client.md) · [Command line](https://github.com/ZoneTree/ZoneTree.BlobStorage/blob/main/docs/command-line.md) · [Feature matrix](https://github.com/ZoneTree/ZoneTree.BlobStorage/blob/main/docs/feature-matrix.md) · [Benchmarks](https://github.com/ZoneTree/ZoneTree.BlobStorage/blob/main/docs/benchmarks.md)
+
+---
+
 ## ZoneTree.FullTextSearch: full-text search
 
 [![ZoneTree.FullTextSearch: embedded full-text search for .NET with Boolean queries, facets, custom tokenizers, stemming and pagination](images/fulltextsearch.png)](https://github.com/ZoneTree/ZoneTree.FullTextSearch)
@@ -192,6 +218,10 @@ dotnet add package ZoneTree.Analytics
 | [ZoneTree.Sql.Client](https://www.nuget.org/packages/ZoneTree.Sql.Client/) | [![NuGet](https://img.shields.io/nuget/v/ZoneTree.Sql.Client.svg)](https://www.nuget.org/packages/ZoneTree.Sql.Client/) | .NET client with native API and ADO.NET |
 | [ZoneTree.Sql.EFCore](https://www.nuget.org/packages/ZoneTree.Sql.EFCore/) | [![NuGet](https://img.shields.io/nuget/v/ZoneTree.Sql.EFCore.svg)](https://www.nuget.org/packages/ZoneTree.Sql.EFCore/) | EF Core provider for embedded databases |
 | [ZoneTree.Sql.EFCore.Server](https://www.nuget.org/packages/ZoneTree.Sql.EFCore.Server/) | [![NuGet](https://img.shields.io/nuget/v/ZoneTree.Sql.EFCore.Server.svg)](https://www.nuget.org/packages/ZoneTree.Sql.EFCore.Server/) | EF Core provider for servers |
+| [ZoneTree.BlobStorage](https://www.nuget.org/packages/ZoneTree.BlobStorage/) | [![NuGet](https://img.shields.io/nuget/v/ZoneTree.BlobStorage.svg)](https://www.nuget.org/packages/ZoneTree.BlobStorage/) | Shared interfaces and types for object storage |
+| [ZoneTree.BlobStorage.Server](https://www.nuget.org/packages/ZoneTree.BlobStorage.Server/) | [![NuGet](https://img.shields.io/nuget/v/ZoneTree.BlobStorage.Server.svg)](https://www.nuget.org/packages/ZoneTree.BlobStorage.Server/) | Object storage server to host in your process |
+| [ZoneTree.BlobStorage.Server.Daemon](https://www.nuget.org/packages/ZoneTree.BlobStorage.Server.Daemon/) | [![NuGet](https://img.shields.io/nuget/v/ZoneTree.BlobStorage.Server.Daemon.svg)](https://www.nuget.org/packages/ZoneTree.BlobStorage.Server.Daemon/) | `ztblobd` native Linux daemon and CLI |
+| [ZoneTree.BlobStorage.Client](https://www.nuget.org/packages/ZoneTree.BlobStorage.Client/) | [![NuGet](https://img.shields.io/nuget/v/ZoneTree.BlobStorage.Client.svg)](https://www.nuget.org/packages/ZoneTree.BlobStorage.Client/) | .NET client with streaming, batch transfers and encryption |
 | [ZoneTree.FullTextSearch](https://www.nuget.org/packages/ZoneTree.FullTextSearch/) | [![NuGet](https://img.shields.io/nuget/v/ZoneTree.FullTextSearch.svg)](https://www.nuget.org/packages/ZoneTree.FullTextSearch/) | Full-text search engine |
 | [ZoneTree.Analytics](https://www.nuget.org/packages/ZoneTree.Analytics/) | [![NuGet](https://img.shields.io/nuget/v/ZoneTree.Analytics.svg)](https://www.nuget.org/packages/ZoneTree.Analytics/) | Embedded analytics engine |
 | [ZoneTree.Analytics.AspNetCore](https://www.nuget.org/packages/ZoneTree.Analytics.AspNetCore/) | [![NuGet](https://img.shields.io/nuget/v/ZoneTree.Analytics.AspNetCore.svg)](https://www.nuget.org/packages/ZoneTree.Analytics.AspNetCore/) | ASP.NET Core integration for analytics |
