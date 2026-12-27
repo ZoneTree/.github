@@ -142,7 +142,7 @@ options.UseZoneTreeSqlServer(connectionString);    // ZoneTree.Sql.EFCore.Server
 
 [![ZoneTree.BlobStorage — High-performance object storage for .NET](https://raw.githubusercontent.com/ZoneTree/ZoneTree.BlobStorage/main/docs/images/banner.png)](https://github.com/ZoneTree/ZoneTree.BlobStorage)
 
-[ZoneTree.BlobStorage](https://github.com/ZoneTree/ZoneTree.BlobStorage) stores files, media and backups on one Linux machine. Run the Native AOT daemon `ztblobd` or host the server inside your .NET 11 application. The CLI and .NET client connect over TCP or a Unix domain socket.
+[ZoneTree.BlobStorage](https://github.com/ZoneTree/ZoneTree.BlobStorage) stores files, media and backups on your server or computer. Run the Native AOT daemon `ztblobd` or host the server inside your .NET 11 application. The CLI and .NET client connect over TCP or a Unix domain socket.
 
 - Stream files, read byte ranges and resume multipart uploads after a restart.
 - Replace a file while readers finish downloading the version they opened. Enable versioning to restore earlier copies.
@@ -220,7 +220,7 @@ dotnet add package ZoneTree.Analytics
 | [ZoneTree.Sql.EFCore.Server](https://www.nuget.org/packages/ZoneTree.Sql.EFCore.Server/) | [![NuGet](https://img.shields.io/nuget/v/ZoneTree.Sql.EFCore.Server.svg)](https://www.nuget.org/packages/ZoneTree.Sql.EFCore.Server/) | EF Core provider for servers |
 | [ZoneTree.BlobStorage](https://www.nuget.org/packages/ZoneTree.BlobStorage/) | [![NuGet](https://img.shields.io/nuget/v/ZoneTree.BlobStorage.svg)](https://www.nuget.org/packages/ZoneTree.BlobStorage/) | Shared interfaces and types for object storage |
 | [ZoneTree.BlobStorage.Server](https://www.nuget.org/packages/ZoneTree.BlobStorage.Server/) | [![NuGet](https://img.shields.io/nuget/v/ZoneTree.BlobStorage.Server.svg)](https://www.nuget.org/packages/ZoneTree.BlobStorage.Server/) | Object storage server to host in your process |
-| [ZoneTree.BlobStorage.Server.Daemon](https://www.nuget.org/packages/ZoneTree.BlobStorage.Server.Daemon/) | [![NuGet](https://img.shields.io/nuget/v/ZoneTree.BlobStorage.Server.Daemon.svg)](https://www.nuget.org/packages/ZoneTree.BlobStorage.Server.Daemon/) | `ztblobd` native Linux daemon and CLI |
+| [ZoneTree.BlobStorage.Server.Daemon](https://www.nuget.org/packages/ZoneTree.BlobStorage.Server.Daemon/) | [![NuGet](https://img.shields.io/nuget/v/ZoneTree.BlobStorage.Server.Daemon.svg)](https://www.nuget.org/packages/ZoneTree.BlobStorage.Server.Daemon/) | `ztblobd` native object storage daemon and CLI |
 | [ZoneTree.BlobStorage.Client](https://www.nuget.org/packages/ZoneTree.BlobStorage.Client/) | [![NuGet](https://img.shields.io/nuget/v/ZoneTree.BlobStorage.Client.svg)](https://www.nuget.org/packages/ZoneTree.BlobStorage.Client/) | .NET client with streaming, batch transfers and encryption |
 | [ZoneTree.FullTextSearch](https://www.nuget.org/packages/ZoneTree.FullTextSearch/) | [![NuGet](https://img.shields.io/nuget/v/ZoneTree.FullTextSearch.svg)](https://www.nuget.org/packages/ZoneTree.FullTextSearch/) | Full-text search engine |
 | [ZoneTree.Analytics](https://www.nuget.org/packages/ZoneTree.Analytics/) | [![NuGet](https://img.shields.io/nuget/v/ZoneTree.Analytics.svg)](https://www.nuget.org/packages/ZoneTree.Analytics/) | Embedded analytics engine |
